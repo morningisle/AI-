@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>天府艺境·苏格拉底人文研学伴学</title>
+  <meta name="description" content="天府艺境人文研学AI伴学助手，运用苏格拉底式启发引导，陪伴青少年探索天府文化之美" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&family=Ma+Shan+Zheng&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* 清新中国风配色 */
+      --primary: #557a62;      /* 竹青色 */
+      --primary-dark: #3e5a48; /* 深黛绿 */
+      --primary-light: #e6efe8;/* 浅葱绿 */
+      --bg: #f9f9f6;           /* 宣纸白/米白 */
+      --bg-card: #ffffff;      /* 纯白 */
+      --bg-input: #ffffff;
+      --text: #333634;         /* 墨黑 */
+      --text-muted: #828a84;   /* 浅墨 */
+      --border: #e0e6e2;       /* 灰绿描边 */
+      --user-bubble: #eef5f0;  /* 用户气泡浅绿 */
+      --ai-bubble: #ffffff;    /* AI气泡纯白 */
+      --ai-border: #e0e6e2;
+      --tutor-bubble: #f0f4f8; /* 导师气泡清灰蓝 */
+      --tutor-border: #dbe4ec;
+      --alert: #d35445;        /* 朱砂红 */
+      --shadow: 0 8px 24px rgba(85, 122, 98, 0.08);
+      --font-serif: 'Noto Serif SC', serif;
+      --font-sans: 'Noto Sans SC', sans-serif;
+      --font-hand: 'Ma Shan Zheng', 'Kaiti', cursive;
+    }
+
+    /* 海报专属样式 */
+    .poster-card {
+      background: linear-gradient(135deg, #f8f3ef 0%, #e6dfd3 100%);
+      border-radius: 12px;
+      padding: 24px 20px;
+      color: #5c4b43;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      font-family: var(--font-sans);
+      max-width: 320px;
+      margin: 8px 0;
+    }
+    .poster-title {
+      font-size: 18px;
+      font-weight: bold;
+      text-align: center;
+      margin-bottom: 16px;
+      color: #8a5a44;
+      position: relative;
+      z-index: 2;
+    }
+    .poster-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+    }
+    .poster-tag {
+      background: rgba(255,255,255,0.7);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 13px;
+      color: #7b5847;
+      font-weight: bold;
+      border: 1px solid rgba(138,90,68,0.2);
+    }
+    .poster-feedback {
+      background: rgba(255,255,255,0.55);
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 2;
+    }
+    .poster-memory {
+      font-family: var(--font-hand);
+      font-size: 20px;
+      color: #4a3e35;
+      line-height: 1.5;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 2;
+      border-top: 1px dashed rgba(138,90,68,0.3);
+      padding-top: 16px;
+    }
+    .poster-signature {
+      font-family: var(--font-hand);
+      text-align: right;
+      font-size: 18px;
+      color: #8a5a44;
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 2;
+    }
+    .poster-hook {
+      background: #8a5a44;
+      color: #f8f3ef;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.5;
+      text-align: left;
+      position: relative;
+      z-index: 2;
+      box-shadow: 0 2px 8px rgba(138,90,68,0.3);
+    }
+    .poster-sticker {
+      position: absolute;
+      width: 45px;
+      opacity: 0.85;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      background-image: radial-gradient(circle at 100% 0%, #eef5f0 0%, transparent 20%), 
+                        radial-gradient(circle at 0% 100%, #eef5f0 0%, transparent 20%);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* ===== 顶部标题栏 ===== */
+    .header {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      z-index: 10;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+
+    .header-logo {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, var(--primary-light), #ffffff);
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 2px 8px rgba(85, 122, 98, 0.15);
+      flex-shrink: 0;
+    }
+
+    .header-text h1 {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      letter-spacing: 1px;
+      line-height: 1.2;
+    }
+
+    .header-text p {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+      margin-top: 4px;
+    }
+
+    .header-status {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--primary-light);
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(0.85); }
+    }
+
+    /* ===== 对话区域 ===== */
+    .chat-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 16px;
+      scroll-behavior: smooth;
+    }
+
+    .chat-container::-webkit-scrollbar { width: 4px; }
+    .chat-container::-webkit-scrollbar-track { background: transparent; }
+    .chat-container::-webkit-scrollbar-thumb { background: rgba(85,122,98,0.2); border-radius: 2px; }
+
+    /* 欢迎卡片 */
+    .welcome-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 20px;
+      margin-bottom: 24px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .welcome-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, transparent, var(--primary), transparent);
+    }
+
+    .welcome-card .welcome-icon {
+      font-size: 36px;
+      margin-bottom: 12px;
+      display: inline-block;
+      background: var(--primary-light);
+      width: 64px; height: 64px;
+      line-height: 64px;
+      border-radius: 50%;
+      color: var(--primary);
+    }
+
+    .welcome-card h2 {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      color: var(--primary-dark);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .welcome-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.8;
+    }
+
+    /* 快速问题建议 */
+    .quick-questions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .quick-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text);
+      transition: all 0.2s ease;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .quick-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      transform: translateX(4px);
+    }
+
+    .quick-btn::before { content: "🍃"; font-size: 14px; }
+
+    /* 消息气泡 */
+    .message-group {
+      margin-bottom: 20px;
+      animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      padding: 0 4px;
+      font-weight: 500;
+    }
+
+    .message-group.user .message-label { text-align: right; }
+
+    .bubble {
+      display: inline-block;
+      max-width: 85%;
+      padding: 14px 18px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-word;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    }
+
+    .message-group.user {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .message-group.user .bubble {
+      background: var(--user-bubble);
+      border: 1px solid var(--border);
+      border-radius: 16px 16px 4px 16px;
+      color: var(--primary-dark);
+    }
+
+    .message-group.ai .bubble {
+      background: var(--ai-bubble);
+      border: 1px solid var(--ai-border);
+      border-radius: 16px 16px 16px 4px;
+      color: var(--text);
+    }
+
+    .message-group.tutor .bubble {
+      background: var(--tutor-bubble);
+      border: 1px solid var(--tutor-border);
+      border-radius: 16px 16px 16px 4px;
+      color: #2c3e50;
+    }
+
+    /* AI 打字动画 */
+    .typing-indicator {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 14px 18px;
+      background: var(--ai-bubble);
+      border: 1px solid var(--ai-border);
+      border-radius: 16px 16px 16px 4px;
+      width: fit-content;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    }
+
+    .typing-indicator.show { display: flex; }
+
+    .typing-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--primary);
+      border-radius: 50%;
+      animation: typingBounce 1.4s infinite;
+      opacity: 0.6;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typingBounce {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+      30% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    /* ===== 底部输入区域 ===== */
+    .input-area {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      padding: 12px 16px 20px;
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.02);
+    }
+
+    .input-toolbar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .toolbar-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: var(--font-sans);
+    }
+
+    .toolbar-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      background: var(--primary-light);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    #user-input {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: var(--font-sans);
+      resize: none;
+      min-height: 50px;
+      max-height: 120px;
+      outline: none;
+      transition: all 0.2s;
+      line-height: 1.5;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.01);
+    }
+
+    #user-input::placeholder { color: #a0a8a2; }
+    #user-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(85, 122, 98, 0.1);
+    }
+
+    #send-btn {
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      border: none;
+      border-radius: 16px;
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(85, 122, 98, 0.25);
+      flex-shrink: 0;
+    }
+
+    #send-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(85, 122, 98, 0.35);
+    }
+
+    #send-btn:active { transform: translateY(1px); }
+    #send-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    /* 情绪标签 */
+    .emotion-tag {
+      display: inline-block;
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 12px;
+      margin-top: 6px;
+      opacity: 0.85;
+      font-weight: 500;
+    }
+
+    .emotion-积极 { background: #e3f2fd; color: #1976d2; border: 1px solid #bbdefb; }
+    .emotion-正常 { background: #f5f5f5; color: #757575; border: 1px solid #e0e0e0; }
+    .emotion-畏难 { background: #fff8e1; color: #f57f17; border: 1px solid #ffecb3; }
+    .emotion-消极 { background: #fbe9e7; color: #d84315; border: 1px solid #ffccbc; }
+    .emotion-情绪受挫 { background: #ffebee; color: #c62828; border: 1px solid #ffcdd2; }
+
+    /* Toast 提示 */
+    .toast {
+      position: fixed;
+      top: 80px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(51, 54, 52, 0.9);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 13px;
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 100;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+<!-- 顶部标题栏 -->
+<header class="header">
+  <div class="header-logo">印</div>
+  <div class="header-text">
+    <h1>天府艺境·人文伴学</h1>
+    <p>苏格拉底式启发 · 探寻国风之美</p>
+  </div>
+  <div class="header-status">
+    <div class="status-dot" id="status-dot"></div>
+    <span id="status-text">小艺在线</span>
+  </div>
+</header>
+
+<!-- 对话历史区 -->
+<div class="chat-container" id="chat-container">
+
+  <!-- 欢迎卡片 -->
+  <div class="welcome-card" id="welcome-card">
+    <span class="welcome-icon">🍃</span>
+    <h2>你好，欢迎来到天府艺境！</h2>
+    <p>我是小艺老师，你的人文研学伴学。<br/>我不会直接告诉你答案，<br/>但我会和你一起发现问题背后更有趣的东西。</p>
+    <div class="quick-questions">
+      <button class="quick-btn" id="q1" onclick="sendQuickQuestion(this)">蜀绣和普通刺绣有什么不同？</button>
+      <button class="quick-btn" id="q2" onclick="sendQuickQuestion(this)">公园城市是什么意思，就是种很多树吗？</button>
+      <button class="quick-btn" id="q3" onclick="sendQuickQuestion(this)">变脸是怎么变的？快告诉我！</button>
+      <button class="quick-btn" id="q4" onclick="sendQuickQuestion(this)">为什么成都的古建筑要有那么大的屋檐？</button>
+    </div>
+  </div>
+
+  <!-- 打字指示器 -->
+  <div class="typing-indicator" id="typing-indicator">
+    <div class="typing-dot"></div>
+    <div class="typing-dot"></div>
+    <div class="typing-dot"></div>
+    <span style="font-size:12px;color:var(--text-muted);margin-left:4px;">提笔构思中...</span>
+  </div>
+
+</div>
+
+<!-- Toast 提示 -->
+<div class="toast" id="toast"></div>
+
+<!-- 底部输入区 -->
+<footer class="input-area">
+  <div class="input-toolbar">
+    <button class="toolbar-btn" id="btn-clear" onclick="clearChat()">🧹 清空案卷</button>
+    <button class="toolbar-btn" id="btn-summary" onclick="generateSummary()">📜 结课卷宗</button>
+    <button class="toolbar-btn" id="btn-homework" onclick="openHomeworkModal()">📝 提交作业</button>
+  </div>
+  <div class="input-row">
+    <textarea
+      id="user-input"
+      placeholder="落笔于此，说说你对天府艺境的想法..."
+      rows="1"
+      maxlength="500"
+    ></textarea>
+    <button id="send-btn" onclick="sendMessage()" title="发送">飞花</button>
+  </div>
+</footer>
+
+<!-- 作业提交弹窗 -->
+<div class="modal-overlay" id="hw-modal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:1000; align-items:center; justify-content:center; backdrop-filter:blur(4px);">
+  <div class="modal-content" style="background:#fff; width:90%; max-width:400px; border-radius:16px; padding:24px; box-shadow:0 10px 30px rgba(0,0,0,0.1); animation: fadeInUp 0.3s ease;">
+    <h3 style="font-family:var(--font-serif); color:var(--primary-dark); margin-bottom:12px; display:flex; align-items:center; gap:8px;"><span style="font-size:20px;">📝</span> 提交研学作业</h3>
+    <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px; line-height:1.6;">记录你今天的研学感悟，小艺老师和导师会为你提炼亮点，生成专属的精美结课研报！</p>
+    <textarea id="hw-input" placeholder="可以写下你印象最深刻的展品，或者你的心得体会..." style="width:100%; height:120px; border:1px solid var(--border); border-radius:12px; padding:12px; font-family:var(--font-sans); font-size:14px; outline:none; resize:none; margin-bottom:20px; background:#fafafa;"></textarea>
+    <div style="display:flex; gap:12px; justify-content:flex-end;">
+      <button onclick="closeHomeworkModal()" style="background:var(--bg); border:1px solid var(--border); padding:10px 20px; border-radius:8px; cursor:pointer; color:var(--text-muted); font-weight:500; font-family:var(--font-sans);">暂不提交</button>
+      <button id="hw-submit-btn" onclick="submitHomework()" style="background:linear-gradient(135deg, var(--primary), var(--primary-dark)); border:none; padding:10px 20px; border-radius:8px; cursor:pointer; color:#fff; font-weight:500; font-family:var(--font-sans); box-shadow:0 4px 12px rgba(85,122,98,0.2);">发给导师</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =============================================================================
+// 配置
+// =============================================================================
+const API_BASE = window.location.origin; // 动态获取当前域名
+let USER_ID = localStorage.getItem('tianfu_user_id') || generateUserId();
+localStorage.setItem('tianfu_user_id', USER_ID);
+
+function generateUserId() {
+  return 'student_' + Math.random().toString(36).slice(2, 10);
+}
+
+// =============================================================================
+// 页面初始化
+// =============================================================================
+window.addEventListener('DOMContentLoaded', () => {
+  loadHistory();
+  setupTextareaAutoResize();
+});
+
+function setupTextareaAutoResize() {
+  const textarea = document.getElementById('user-input');
+  textarea.addEventListener('input', () => {
+    textarea.style.height = 'auto';
+    textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
+  });
+  textarea.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+}
+
+// =============================================================================
+// 加载历史对话
+// =============================================================================
+async function loadHistory() {
+  try {
+    const res = await fetch(`${API_BASE}/api/student/history/${USER_ID}`);
+    const data = await res.json();
+    if (data.success && data.conversations.length > 0) {
+      document.getElementById('welcome-card').style.display = 'none';
+      data.conversations.forEach(msg => {
+        appendBubble(msg.role, msg.content, msg.emotion, false);
+      });
+      scrollToBottom();
+    }
+  } catch(e) {
+    console.log('历史记录加载失败:', e);
+  }
+}
+
+// =============================================================================
+// 发送消息
+// =============================================================================
+async function sendMessage() {
+  const input = document.getElementById('user-input');
+  const text = input.value.trim();
+  if (!text) return;
+
+  const sendBtn = document.getElementById('send-btn');
+  sendBtn.disabled = true;
+  input.value = '';
+  input.style.height = 'auto';
+
+  // 隐藏欢迎卡片
+  document.getElementById('welcome-card').style.display = 'none';
+
+  // 显示用户消息
+  appendBubble('user', text, null, true);
+  showTyping(true);
+  scrollToBottom();
+
+  try {
+    const res = await fetch(`${API_BASE}/api/student/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ user_id: USER_ID, message: text })
+    });
+
+    const data = await res.json();
+    showTyping(false);
+
+    if (data.success) {
+      appendBubble('assistant', data.reply, data.emotion, true);
+      if (data.alert_triggered) {
+        showToast('📢 小境老师正在留意你的状态');
+      }
+    } else {
+      appendBubble('assistant', '抱歉，笔墨似乎断了，请稍后再试。', null, true);
+    }
+  } catch(e) {
+    showTyping(false);
+    appendBubble('assistant', '⚠️ 驿站通讯中断，请确认服务已启（uvicorn main:app）', null, true);
+  } finally {
+    sendBtn.disabled = false;
+    scrollToBottom();
+    input.focus();
+  }
+}
+
+function sendQuickQuestion(btn) {
+  const text = btn.textContent.replace('🍃 ', '');
+  document.getElementById('user-input').value = text;
+  sendMessage();
+}
+
+// =============================================================================
+// 渲染消息气泡
+// =============================================================================
+function appendBubble(role, content, emotion, animate) {
+  const container = document.getElementById('chat-container');
+  const typingEl = document.getElementById('typing-indicator');
+
+  const group = document.createElement('div');
+  group.className = `message-group ${role === 'tutor' ? 'tutor' : role}`;
+  if (!animate) group.style.animation = 'none';
+
+  const label = document.createElement('div');
+  label.className = 'message-label';
+  label.textContent = role === 'user' ? '你' : role === 'tutor' ? '🌿 小境老师' : '✨ 小艺老师';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  
+  // 海报渲染逻辑
+  if (content.startsWith('__REPORT_DATA__:')) {
+    try {
+      const dataStr = content.replace('__REPORT_DATA__:', '');
+      const data = JSON.parse(dataStr);
+      
+      const stickerFiles = ['叶子5.png', '叶子6.png', '彩虹.png', '花朵2.png', '花朵3.png', '花朵5.png'];
+      const randomSticker1 = stickerFiles[Math.floor(Math.random() * stickerFiles.length)];
+      const randomSticker2 = stickerFiles[Math.floor(Math.random() * stickerFiles.length)];
+      
+      bubble.style.padding = '0';
+      bubble.style.background = 'transparent';
+      bubble.style.boxShadow = 'none';
+      bubble.innerHTML = `
+        <div class="poster-card">
+          <img src="/assets/${randomSticker1}" class="poster-sticker" style="top: -10px; right: -10px; transform: rotate(15deg); width:60px;">
+          <img src="/assets/${randomSticker2}" class="poster-sticker" style="bottom: 80px; left: -15px; transform: rotate(-20deg); width:50px;">
+          
+          <div class="poster-title">你的专属研学印记</div>
+          <div class="poster-tags">
+            ${data.tags.map(t => `<div class="poster-tag">${t}</div>`).join('')}
+          </div>
+          <div class="poster-feedback">
+            ${data.feedback.replace(/\\n/g, '<br>')}
+          </div>
+          <div class="poster-memory">
+            "${data.memory}"
+          </div>
+          <div class="poster-signature">
+            ——超爱你的小境老师
+          </div>
+          ${data.hook ? `
+          <div class="poster-hook">
+            <div style="font-size: 15px; font-weight: bold; margin-bottom: 4px; text-align: left;">彩蛋任务</div>
+            <div style="text-indent: 2em; text-align: left;">${data.hook}</div>
+          </div>` : ''}
+        </div>
+        <div style="text-align:center; font-size:12px; color:var(--text-muted); margin-top:4px;">(长按即可保存专属海报哦)</div>
+      `;
+    } catch(e) {
+      bubble.textContent = "研报生成错误";
+    }
+  } else {
+    bubble.textContent = content;
+  }
+
+  group.appendChild(label);
+  group.appendChild(bubble);
+
+  // 情绪标签
+  if (emotion && role === 'user') {
+    const tag = document.createElement('span');
+    const state = emotion.emotion_state || '正常';
+    tag.className = `emotion-tag emotion-${state}`;
+    tag.textContent = state;
+    group.appendChild(tag);
+  }
+
+  container.insertBefore(group, typingEl);
+}
+
+// =============================================================================
+// 工具函数
+// =============================================================================
+function showTyping(show) {
+  document.getElementById('typing-indicator').className =
+    'typing-indicator' + (show ? ' show' : '');
+}
+
+function scrollToBottom() {
+  const container = document.getElementById('chat-container');
+  setTimeout(() => {
+    container.scrollTop = container.scrollHeight;
+  }, 50);
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+function clearChat() {
+  if (!confirm('是否清空对话，重新开始')) return;
+  USER_ID = generateUserId();
+  localStorage.setItem('tianfu_user_id', USER_ID);
+  const container = document.getElementById('chat-container');
+  const typing = document.getElementById('typing-indicator');
+  container.querySelectorAll('.message-group').forEach(el => el.remove());
+  document.getElementById('welcome-card').style.display = 'block';
+}
+
+async function generateSummary() {
+  const btn = document.getElementById('btn-summary');
+  btn.disabled = true;
+  btn.textContent = '⏳ 撰写中...';
+  showToast('📜 正在为你撰写结课卷宗...');
+
+  try {
+    const res = await fetch(`${API_BASE}/api/student/summary/${USER_ID}`, { method: 'POST' });
+    const data = await res.json();
+    if (data.success) {
+      appendBubble('assistant', '📜 【你的研学卷宗】\n\n' + data.summary, null, true);
+      scrollToBottom();
+    } else {
+      showToast('撰写失败，请多说几句再试');
+    }
+  } catch(e) {
+    showToast('⚠️ 通讯不畅，请检查服务');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '📜 结课卷宗';
+  }
+}
+
+// =============================================================================
+// 作业提交
+// =============================================================================
+function openHomeworkModal() {
+  document.getElementById('hw-modal').style.display = 'flex';
+  document.getElementById('hw-input').focus();
+}
+
+function closeHomeworkModal() {
+  document.getElementById('hw-modal').style.display = 'none';
+  document.getElementById('hw-input').value = '';
+}
+
+async function submitHomework() {
+  const content = document.getElementById('hw-input').value.trim();
+  if (!content) return showToast('作业内容不能为空哦');
+
+  const btn = document.getElementById('hw-submit-btn');
+  btn.disabled = true;
+  btn.textContent = '提交中...';
+
+  try {
+    const res = await fetch(`${API_BASE}/api/student/homework`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ user_id: USER_ID, content: content })
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast('🎉 作业提交成功！导师批改后会生成研报哦');
+      closeHomeworkModal();
+      appendBubble('assistant', '📝 你的作业我已经收到啦！我正在快速帮你核对错别字和事实错误，稍后导师也会亲自为你写下寄语哦！', null, true);
+      scrollToBottom();
+    } else {
+      showToast('提交失败，请重试');
+    }
+  } catch(e) {
+    showToast('⚠️ 网络有点小问题，请检查后台服务');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '发给导师';
+  }
+}
+</script>
+
+</body>
+</html>

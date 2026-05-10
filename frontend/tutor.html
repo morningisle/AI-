@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>天府艺境·导师工作台</title>
+  <meta name="description" content="天府艺境双师AI系统B端导师工作台，实时预警看板与人工接管" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* 清新国风配色 - 导师端 */
+      --bg: #f5f7f5;           /* 苍白/浅豆绿 */
+      --bg-card: #ffffff;      /* 纯白 */
+      --bg-panel: #fafcfb;     /* 极浅灰绿 */
+      --primary: #4e735a;      /* 竹绿 */
+      --primary-dark: #375340; /* 远山青 */
+      --primary-light: #e0ece3;/* 浅葱 */
+      --accent: #c45847;       /* 朱砂红 - 用于预警 */
+      --accent-green: #528c6e; /* 碧色 */
+      --text: #2f3632;         /* 墨黑 */
+      --text-muted: #758079;   /* 浅墨 */
+      --border: #d4ded7;       /* 边框描白 */
+      --border-active: #4e735a;
+      --shadow: 0 4px 16px rgba(78, 115, 90, 0.06);
+      --alert-bg: #fffcfb;
+      --alert-border: #f0c9c4;
+      --font-serif: 'Noto Serif SC', serif;
+      --font-sans: 'Noto Sans SC', sans-serif;
+    }
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      background-image: radial-gradient(circle at top left, #ffffff 0%, transparent 40%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ===== 顶部 ===== */
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.02);
+      position: relative;
+      z-index: 10;
+    }
+    .logo { 
+      font-size: 24px; 
+      color: var(--primary); 
+      font-family: var(--font-serif);
+      border: 1px solid var(--primary);
+      width: 40px; height: 40px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 4px;
+    }
+    header h1 {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      color: var(--primary-dark);
+      letter-spacing: 1px;
+    }
+    header p { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .header-badge {
+      margin-left: auto;
+      background: rgba(196, 88, 71, 0.08);
+      border: 1px solid rgba(196, 88, 71, 0.2);
+      color: var(--accent);
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.6;transform:scale(.85)} }
+
+    /* ===== 主体三列布局 ===== */
+    .main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 340px 1fr 320px;
+      gap: 0;
+      height: calc(100vh - 69px);
+      overflow: hidden;
+    }
+
+    /* ===== 面板通用 ===== */
+    .panel {
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg-card);
+    }
+    .panel:last-child { border-right: none; }
+    .panel-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-panel);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .panel-icon { font-family: var(--font-serif); color: var(--primary); font-size: 16px; font-weight: bold; }
+    .panel-header h2 { font-family: var(--font-serif); font-size: 15px; font-weight: 600; flex: 1; color: var(--primary-dark); }
+    .panel-header .count {
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+    .panel-body { flex: 1; overflow-y: auto; padding: 16px; }
+    .panel-body::-webkit-scrollbar { width: 4px; }
+    .panel-body::-webkit-scrollbar-thumb { background: rgba(78,115,90,0.2); border-radius: 2px; }
+
+    /* ===== 左侧：预警看板 ===== */
+    .alert-card {
+      background: var(--alert-bg);
+      border: 1px solid var(--alert-border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+    .alert-card:hover {
+      border-color: var(--accent);
+      transform: translateX(4px);
+      box-shadow: 0 4px 12px rgba(196,88,71,0.08);
+    }
+    .alert-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .alert-card.handled {
+      opacity: 0.6;
+      border-color: var(--border);
+      background: #fbfcfb;
+    }
+    .alert-top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .alert-uid {
+      font-size: 12px; font-weight: 600; color: var(--primary-dark);
+      background: rgba(78,115,90,0.1);
+      padding: 3px 8px; border-radius: 4px;
+    }
+    .alert-emotion {
+      font-size: 11px; padding: 2px 8px; border-radius: 12px;
+      background: rgba(196,88,71,0.1); color: var(--accent);
+      border: 1px solid rgba(196,88,71,0.3);
+    }
+    .alert-time { font-size: 11px; color: var(--text-muted); margin-left: auto; }
+    .alert-input {
+      font-size: 13px; color: var(--text); line-height: 1.6;
+      overflow: hidden; text-overflow: ellipsis;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    }
+    .alert-badge {
+      position: absolute; top: -6px; right: -6px;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: var(--accent); color: #fff; font-size: 10px;
+      display: flex; align-items: center; justify-content: center; font-weight: bold;
+      border: 2px solid #fff;
+    }
+    .empty-state {
+      text-align: center; color: var(--text-muted);
+      padding: 50px 20px; font-size: 13px; line-height: 2;
+    }
+    .empty-icon { font-size: 32px; display: block; margin-bottom: 12px; opacity: 0.5; filter: grayscale(1); }
+
+    /* ===== 中间：对话记录 + 人工接管 ===== */
+    .conv-panel { border-right: 1px solid var(--border); display: flex; flex-direction: column; background: var(--bg-card); }
+    .conv-header {
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      background: var(--bg-panel); flex-shrink: 0;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .conv-header h2 { font-family: var(--font-serif); font-size: 15px; font-weight: 600; flex: 1; color: var(--primary-dark); }
+    .conv-uid {
+      font-size: 12px; color: var(--primary-dark);
+      background: rgba(78,115,90,0.1);
+      padding: 4px 12px; border-radius: 16px;
+    }
+    .conv-messages {
+      flex: 1; overflow-y: auto; padding: 20px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .conv-messages::-webkit-scrollbar { width: 4px; }
+    .conv-messages::-webkit-scrollbar-thumb { background: rgba(78,115,90,0.2); border-radius: 2px; }
+
+    .msg-row { display: flex; flex-direction: column; }
+    .msg-row.user { align-items: flex-end; }
+    .msg-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; font-weight: 500; }
+    .msg-bubble {
+      max-width: 80%; padding: 12px 16px; border-radius: 12px;
+      font-size: 14px; line-height: 1.7; white-space: pre-wrap; word-break: break-word;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.02);
+    }
+    .msg-row.user .msg-bubble {
+      background: #eef5f0; border: 1px solid #d4e0d8;
+      border-radius: 12px 12px 4px 12px; color: var(--primary-dark);
+    }
+    .msg-row.assistant .msg-bubble {
+      background: #ffffff; border: 1px solid var(--border);
+      border-radius: 4px 12px 12px 12px; color: var(--text);
+    }
+    .msg-row.tutor .msg-bubble {
+      background: #f0f4f8; border: 1px solid #dbe4ec;
+      border-radius: 4px 12px 12px 12px; color: #34495e;
+    }
+
+    /* 人工接管输入区 */
+    .takeover-area {
+      border-top: 1px solid var(--border);
+      padding: 16px 20px; background: #fafcfb; flex-shrink: 0;
+    }
+    .takeover-label {
+      font-size: 12px; color: var(--text-muted);
+      margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+    }
+    .takeover-label::before {
+      content: ''; display: inline-block; width: 6px; height: 6px;
+      border-radius: 50%; background: var(--accent-green);
+    }
+    .takeover-row { display: flex; gap: 12px; }
+    #tutor-input {
+      flex: 1; background: #ffffff;
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px 16px; color: var(--text);
+      font-size: 14px; font-family: var(--font-sans);
+      resize: none; min-height: 48px; max-height: 120px;
+      outline: none; transition: all 0.2s;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.01);
+    }
+    #tutor-input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(78,115,90,0.1); }
+    #tutor-input::placeholder { color: #a3aba6; }
+    #tutor-send-btn {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      border: none; border-radius: 8px; padding: 0 20px;
+      color: #fff; font-size: 14px; cursor: pointer;
+      font-family: var(--font-sans); font-weight: 500;
+      transition: all 0.2s; white-space: nowrap;
+      box-shadow: 0 4px 10px rgba(78,115,90,0.2);
+    }
+    #tutor-send-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(78,115,90,0.3); }
+    #tutor-send-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    /* ===== 右侧：一键入库面板 ===== */
+    .add-form { display: flex; flex-direction: column; gap: 12px; }
+    .form-label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+    .form-input, .form-textarea {
+      width: 100%; background: #ffffff;
+      border: 1px solid var(--border); border-radius: 6px;
+      padding: 10px 14px; color: var(--text);
+      font-size: 13px; font-family: var(--font-sans); outline: none;
+      transition: all 0.2s;
+    }
+    .form-input:focus, .form-textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(78,115,90,0.1); }
+    .form-textarea { resize: vertical; min-height: 80px; }
+    .submit-btn {
+      background: #ffffff;
+      border: 1px solid var(--primary); border-radius: 6px; padding: 12px;
+      color: var(--primary-dark); font-size: 13px; font-weight: 600; cursor: pointer;
+      font-family: var(--font-sans);
+      transition: all 0.2s; width: 100%;
+    }
+    .submit-btn:hover { background: var(--primary-light); }
+    .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .examples-section { margin-top: 24px; border-top: 1px dashed var(--border); padding-top: 16px; }
+    .examples-title { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; font-weight: 500; }
+    .example-item {
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: 6px; padding: 12px 14px; margin-bottom: 10px; font-size: 13px;
+    }
+    .example-item .ex-scene { color: var(--accent-green); margin-bottom: 6px; font-weight: 500; }
+    .example-item .ex-input { color: var(--text-muted); margin-bottom: 6px; background: #fff; padding: 6px; border-radius: 4px; border: 1px solid #eee; }
+    .example-item .ex-resp { color: var(--text); line-height: 1.6; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 30px; right: 30px;
+      background: rgba(47, 54, 50, 0.9); border: 1px solid rgba(255,255,255,0.1);
+      color: #fff; padding: 14px 24px; border-radius: 8px;
+      font-size: 14px; opacity: 0; transform: translateY(10px);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); z-index: 999; max-width: 320px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.success { border-color: var(--accent-green); border-left: 4px solid var(--accent-green); }
+    .toast.error { border-color: var(--accent); border-left: 4px solid var(--accent); }
+
+    .nav-btn {
+      background: transparent; border: 1px solid var(--border); padding: 6px 16px;
+      border-radius: 20px; color: var(--text-muted); cursor: pointer; font-size: 13px;
+      transition: all 0.2s; font-family: var(--font-sans); font-weight: 500;
+    }
+    .nav-btn.active {
+      background: var(--primary-light); color: var(--primary-dark); border-color: var(--primary);
+    }
+    .hw-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px;
+      padding: 16px; margin-bottom: 12px; cursor: pointer; transition: all 0.2s;
+    }
+    .hw-card:hover { border-color: var(--primary); transform: translateX(2px); }
+    .hw-card.selected { background: var(--primary-light); border-color: var(--primary); }
+    .tag { display: inline-block; background: rgba(78,115,90,0.1); color: var(--primary-dark); padding: 4px 10px; border-radius: 6px; font-size: 12px; margin-right: 8px; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+
+<!-- 顶部 -->
+<header>
+  <div class="logo">🏫</div>
+  <div>
+    <h1>天府艺境·导师工作台</h1>
+    <p>双师协同预警 · 人工接管 · 话术优化闭环</p>
+  </div>
+  <div class="nav-tabs" style="margin-left: 30px; display: flex; gap: 12px;">
+    <button class="nav-btn active" id="tab-alert" onclick="switchTab('alert')">🚨 预警接管</button>
+    <button class="nav-btn" id="tab-homework" onclick="switchTab('homework')">📝 作业批改</button>
+  </div>
+  <div class="header-badge">
+    <div class="badge-dot"></div>
+    <span id="alert-count-badge">预警监控中</span>
+  </div>
+</header>
+
+<div class="main" id="main-alert">
+
+  <!-- ===== 左栏：实时预警看板 ===== -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-icon">🚨</span>
+      <h2>实时预警看板</h2>
+      <span class="count" id="alert-count">0</span>
+    </div>
+    <div class="panel-body" id="alert-list">
+      <div class="empty-state">
+        <span class="empty-icon">✅</span>
+        暂无预警<br/>
+        <small>系统每5秒自动刷新</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 中栏：对话记录 + 人工接管 ===== -->
+  <div class="conv-panel">
+    <div class="conv-header">
+      <span class="panel-icon">💬</span>
+      <h2>对话记录</h2>
+      <span class="conv-uid" id="conv-uid-label">请选择预警学生</span>
+      <button id="refresh-conv-btn" onclick="refreshConversation()"
+        style="background:#fff;border:1px solid var(--border);border-radius:4px;padding:4px 12px;color:var(--text-muted);cursor:pointer;font-size:12px;transition:all 0.2s;">刷新</button>
+    </div>
+    <div class="conv-messages" id="conv-messages">
+      <div class="empty-state">
+        <span class="empty-icon">💬</span>
+        点击左侧预警卡片<br/>查看学生对话记录
+      </div>
+    </div>
+    <div class="takeover-area">
+      <div class="takeover-label">导师人工接管 — 你的回复将直接发送给学生</div>
+      <div class="takeover-row">
+        <textarea id="tutor-input" placeholder="输入引导内容，发送给学生..." rows="1"></textarea>
+        <button id="tutor-send-btn" onclick="sendTutorMessage()">发送接管</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 右栏：一键入库 ===== -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-icon">📚</span>
+      <h2>优质话术入库</h2>
+    </div>
+    <div class="panel-body">
+      <div class="add-form">
+        <div>
+          <div class="form-label">场景描述</div>
+          <input class="form-input" id="f-scenario" placeholder="如：学生对蜀绣失去兴趣" />
+        </div>
+        <div>
+          <div class="form-label">学生说的话</div>
+          <textarea class="form-textarea" id="f-student" placeholder="学生的原话"></textarea>
+        </div>
+        <div>
+          <div class="form-label">你的优质引导回复</div>
+          <textarea class="form-textarea" id="f-tutor" style="min-height:90px" placeholder="你认为效果好的引导话术"></textarea>
+        </div>
+        <button class="submit-btn" id="add-example-btn" onclick="addExample()">✨ 一键入库 · 优化AI效果</button>
+      </div>
+
+      <div class="examples-section">
+        <div class="examples-title">已入库范例（<span id="example-count">0</span>条）</div>
+        <div id="example-list"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== 作业批改布局 ===== -->
+<div class="main" id="main-homework" style="display: none; grid-template-columns: 340px 1fr;">
+  <!-- 左栏：作业列表 -->
+  <div class="panel">
+    <div class="panel-header" style="flex-direction:column; align-items:stretch; gap:10px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span class="panel-icon">📝</span>
+        <h2 style="flex:1;">作业列表</h2>
+      </div>
+      <div style="display:flex; gap:10px; border-bottom:1px solid var(--border); padding-bottom:8px;">
+        <button id="hw-tab-pending" onclick="setHwTab('pending')" style="flex:1; background:transparent; border:none; cursor:pointer; font-size:13px; font-weight:bold; color:var(--primary); border-bottom:2px solid var(--primary); padding-bottom:4px; outline:none;">待批改 (<span id="hw-count">0</span>)</button>
+        <button id="hw-tab-history" onclick="setHwTab('history')" style="flex:1; background:transparent; border:none; cursor:pointer; font-size:13px; color:var(--text-muted); border-bottom:2px solid transparent; padding-bottom:4px; outline:none;">已批改</button>
+      </div>
+    </div>
+    <div class="panel-body" id="hw-list">
+      <div class="empty-state">暂无待批改作业</div>
+    </div>
+  </div>
+
+  <!-- 右栏：作业详情与批改 -->
+  <div class="conv-panel">
+    <div class="conv-header">
+      <span class="panel-icon">✍️</span>
+      <h2>作业详情与批改</h2>
+      <span class="conv-uid" id="hw-uid-label">请选择作业</span>
+    </div>
+    <div class="conv-messages" id="hw-detail-area" style="padding: 20px;">
+       <div class="empty-state">点击左侧作业卡片进行批改</div>
+    </div>
+    <div class="takeover-area" id="hw-action-area" style="display: none; flex-direction: column; gap: 12px;">
+      <div class="takeover-label">💡 补充一条线下记忆 (点睛之笔)</div>
+      <textarea id="hw-offline-memory" placeholder="例如：今天看你在挑选竹编排色时特别专注，配色非常有个人风格！" style="width:100%; border:1px solid var(--border); border-radius:8px; padding:12px; height:80px; resize:none; font-family:var(--font-sans); outline:none;"></textarea>
+      <button onclick="confirmHomework()" style="background:var(--primary); color:#fff; padding:12px; border-radius:8px; border:none; cursor:pointer; font-weight:600; font-family:var(--font-sans); transition:all 0.2s;">✅ 一键确认并生成研报</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+const API_BASE = window.location.origin; // 动态获取当前域名
+let selectedUserId = null;
+let selectedAlertId = null;
+let allAlerts = [];
+let allHomeworks = [];
+let selectedHomeworkId = null;
+let currentHwData = null;
+
+// ===== Tab 切换 =====
+function switchTab(tab) {
+  if (tab === 'alert') {
+    document.getElementById('main-alert').style.display = 'grid';
+    document.getElementById('main-homework').style.display = 'none';
+    document.getElementById('tab-alert').classList.add('active');
+    document.getElementById('tab-homework').classList.remove('active');
+  } else {
+    document.getElementById('main-alert').style.display = 'none';
+    document.getElementById('main-homework').style.display = 'grid';
+    document.getElementById('tab-alert').classList.remove('active');
+    document.getElementById('tab-homework').classList.add('active');
+    pollHomeworks();
+  }
+}
+
+// ===== 初始化 =====
+window.addEventListener('DOMContentLoaded', () => {
+  pollAlerts();
+  setInterval(pollAlerts, 5000);
+  loadExamples();
+  setupTutorInput();
+});
+
+function setupTutorInput() {
+  const ta = document.getElementById('tutor-input');
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendTutorMessage(); }
+  });
+  ta.addEventListener('input', () => {
+    ta.style.height = 'auto';
+    ta.style.height = Math.min(ta.scrollHeight, 100) + 'px';
+  });
+}
+
+// ===== 轮询预警 =====
+async function pollAlerts() {
+  try {
+    const res = await fetch(`${API_BASE}/api/tutor/alerts`);
+    const data = await res.json();
+    if (data.success) {
+      allAlerts = data.alerts || [];
+      renderAlerts(allAlerts);
+    }
+  } catch(e) {
+    console.log('探风受阻:', e);
+  }
+}
+
+function renderAlerts(alerts) {
+  const container = document.getElementById('alert-list');
+  const countEl = document.getElementById('alert-count');
+  const badgeEl = document.getElementById('alert-count-badge');
+  const unhandled = alerts.filter(a => !a.handled);
+
+  countEl.textContent = unhandled.length;
+  badgeEl.textContent = unhandled.length > 0 ? `${unhandled.length} 封急帖` : '风声候探中';
+
+  if (alerts.length === 0) {
+    container.innerHTML = `<div class="empty-state"><span class="empty-icon">🍃</span>案无积卷<br/><small>风平浪静，无需挂心</small></div>`;
+    return;
+  }
+
+  container.innerHTML = '';
+  [...alerts].reverse().forEach(alert => {
+    const card = document.createElement('div');
+    card.className = 'alert-card' +
+      (alert.handled ? ' handled' : '') +
+      (alert.id === selectedAlertId ? ' selected' : '');
+    card.innerHTML = `
+      <div class="alert-top">
+        <span class="alert-uid">${alert.user_id}</span>
+        <span class="alert-emotion">${alert.emotion_state || '未知'}</span>
+        <span class="alert-time">${formatTime(alert.timestamp)}</span>
+      </div>
+      <div class="alert-input">"${alert.user_input || ''}"</div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:8px;">类型：${alert.question_type || '-'}</div>
+      ${!alert.handled ? '<div class="alert-badge">!</div>' : ''}
+    `;
+    card.onclick = () => selectAlert(alert);
+    container.appendChild(card);
+  });
+}
+
+// ===== 选择预警 =====
+async function selectAlert(alert) {
+  selectedUserId = alert.user_id;
+  selectedAlertId = alert.id;
+  document.getElementById('conv-uid-label').textContent = alert.user_id;
+  renderAlerts(allAlerts); // 重绘以更新selected状态
+  await loadConversation(alert.user_id);
+}
+
+async function loadConversation(userId) {
+  try {
+    const res = await fetch(`${API_BASE}/api/tutor/conversation/${userId}`);
+    const data = await res.json();
+    if (data.success) renderConversation(data.conversations);
+  } catch(e) {
+    showToast('翻卷受阻', 'error');
+  }
+}
+
+function renderConversation(conversations) {
+  const container = document.getElementById('conv-messages');
+  if (!conversations || conversations.length === 0) {
+    container.innerHTML = `<div class="empty-state"><span class="empty-icon">卷</span>暂无对谈手记</div>`;
+    return;
+  }
+  container.innerHTML = '';
+  conversations.forEach(msg => {
+    const row = document.createElement('div');
+    row.className = `msg-row ${msg.role === 'tutor' ? 'tutor' : msg.role}`;
+    const label = msg.role === 'user' ? '学子' : msg.role === 'tutor' ? '🌿 小境老师' : '✨ 小艺老师';
+    row.innerHTML = `
+      <div class="msg-label">${label}</div>
+      <div class="msg-bubble">${escHtml(msg.content)}</div>
+    `;
+    container.appendChild(row);
+  });
+  container.scrollTop = container.scrollHeight;
+}
+
+async function refreshConversation() {
+  if (!selectedUserId) { showToast('请先拾取名帖', 'error'); return; }
+  await loadConversation(selectedUserId);
+  showToast('已温故', 'success');
+}
+
+// ===== 导师人工接管 =====
+async function sendTutorMessage() {
+  const input = document.getElementById('tutor-input');
+  const msg = input.value.trim();
+  if (!msg) return showToast('笔下无言', 'error');
+  if (!selectedUserId) return showToast('请先拾取名帖', 'error');
+
+  const btn = document.getElementById('tutor-send-btn');
+  btn.disabled = true;
+
+  try {
+    const res = await fetch(`${API_BASE}/api/tutor/takeover`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        user_id: selectedUserId,
+        message: msg,
+        alert_id: selectedAlertId
+      })
+    });
+    const data = await res.json();
+    if (data.success) {
+      input.value = '';
+      input.style.height = 'auto';
+      showToast('✅ 点拨已达，名帖归档', 'success');
+      await loadConversation(selectedUserId);
+      pollAlerts();
+    } else {
+      showToast('传书失败', 'error');
+    }
+  } catch(e) {
+    showToast('⚠️ 驿站不通', 'error');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ===== 作业批改逻辑 =====
+let currentHwTab = 'pending';
+
+function setHwTab(tab) {
+  currentHwTab = tab;
+  document.getElementById('hw-tab-pending').style.color = tab === 'pending' ? 'var(--primary)' : 'var(--text-muted)';
+  document.getElementById('hw-tab-pending').style.fontWeight = tab === 'pending' ? 'bold' : 'normal';
+  document.getElementById('hw-tab-pending').style.borderBottomColor = tab === 'pending' ? 'var(--primary)' : 'transparent';
+  
+  document.getElementById('hw-tab-history').style.color = tab === 'history' ? 'var(--primary)' : 'var(--text-muted)';
+  document.getElementById('hw-tab-history').style.fontWeight = tab === 'history' ? 'bold' : 'normal';
+  document.getElementById('hw-tab-history').style.borderBottomColor = tab === 'history' ? 'var(--primary)' : 'transparent';
+  
+  selectedHomeworkId = null;
+  document.getElementById('hw-detail-area').innerHTML = '<div class="empty-state">点击左侧作业卡片查看</div>';
+  document.getElementById('hw-action-area').style.display = 'none';
+  document.getElementById('hw-uid-label').textContent = '请选择作业';
+  
+  pollHomeworks();
+}
+
+async function pollHomeworks() {
+  try {
+    const endpoint = currentHwTab === 'pending' ? '/api/tutor/homeworks/pending' : '/api/tutor/homeworks/history';
+    const res = await fetch(`${API_BASE}${endpoint}`);
+    const data = await res.json();
+    if (data.success) {
+      allHomeworks = data.homeworks || [];
+      renderHomeworks();
+    }
+  } catch(e) { console.error('获取作业失败', e); }
+}
+
+function renderHomeworks() {
+  const container = document.getElementById('hw-list');
+  if (currentHwTab === 'pending') {
+    document.getElementById('hw-count').textContent = allHomeworks.length;
+  }
+  
+  if (!allHomeworks.length) {
+    container.innerHTML = `<div class="empty-state">暂无作业</div>`;
+    return;
+  }
+  container.innerHTML = '';
+  allHomeworks.forEach(hw => {
+    const card = document.createElement('div');
+    card.className = 'hw-card' + (hw.id === selectedHomeworkId ? ' selected' : '');
+    card.onclick = () => selectHomework(hw);
+    
+    let timeStr = formatTime(hw.submitted_at) + ' 提交';
+    if (currentHwTab === 'history' && hw.confirmed_at) {
+        timeStr = formatTime(hw.confirmed_at) + ' 批改';
+    }
+    
+    card.innerHTML = `
+      <div style="font-size:13px; color:var(--primary-dark); font-weight:bold; margin-bottom:6px;">学子：${hw.user_id}</div>
+      <div style="font-size:13px; color:var(--text); margin-bottom:8px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; line-height:1.5;">${escHtml(hw.content)}</div>
+      <div style="font-size:11px; color:var(--text-muted);">${timeStr}</div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function selectHomework(hw) {
+  selectedHomeworkId = hw.id;
+  currentHwData = hw;
+  renderHomeworks();
+  
+  document.getElementById('hw-uid-label').textContent = '学子：' + hw.user_id;
+  document.getElementById('hw-action-area').style.display = currentHwTab === 'pending' ? 'flex' : 'none';
+  
+  const detail = document.getElementById('hw-detail-area');
+  const grading = hw.grading_result || {};
+  const corrections = grading.corrections || [];
+  const tags = grading.tags || [];
+  const draft = grading.draft_feedback || '';
+  const hook = grading.hook || '';
+  
+  detail.innerHTML = `
+    <div style="background:#f9f9f9; padding:16px; border-radius:8px; margin-bottom:16px; border:1px solid #eee;">
+      <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px; font-weight:bold;">📝 原文内容</div>
+      <div style="font-size:14px; line-height:1.6; color:#444;">${escHtml(hw.content)}</div>
+    </div>
+    
+    <div style="margin-bottom:16px; background:#fff; padding:16px; border-radius:8px; border:1px solid var(--border);">
+      <div style="font-size:12px; color:var(--text-muted); margin-bottom:12px; font-weight:bold;">🔍 AI 查错结果</div>
+      ${corrections.length > 0 
+        ? corrections.map(c => `<div style="color:var(--accent); font-size:13px; margin-bottom:6px; background:rgba(196,88,71,0.05); padding:8px; border-radius:4px;">❌ ${escHtml(c)}</div>`).join('') 
+        : `<div style="color:var(--accent-green); font-size:13px; background:rgba(82,140,110,0.05); padding:8px; border-radius:4px;">✅ 未发现事实或拼写错误</div>`}
+    </div>
+    
+    <div style="margin-bottom:16px; background:#fff; padding:16px; border-radius:8px; border:1px solid var(--border);">
+      <div style="font-size:12px; color:var(--text-muted); margin-bottom:12px; font-weight:bold;">🏷️ AI 亮点提取</div>
+      <div>${tags.map(t => `<span class="tag">${escHtml(t)}</span>`).join('')}</div>
+    </div>
+    
+    <div style="background:#fff; padding:16px; border-radius:8px; border:1px solid var(--border); margin-bottom:16px;">
+      <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px; font-weight:bold;">✍️ 小境老师的温柔寄语 (可直接修改)</div>
+      <textarea id="hw-draft-feedback" ${currentHwTab === 'history' ? 'disabled' : ''} style="width:100%; border:1px solid #ddd; border-radius:6px; padding:12px; height:120px; font-family:var(--font-sans); font-size:13px; outline:none; resize:vertical; line-height:1.6; ${currentHwTab === 'history' ? 'background:#f9f9f9; color:#666;' : ''}">${draft}</textarea>
+    </div>
+    
+    <div style="background:#fff; padding:16px; border-radius:8px; border:1px solid var(--border);">
+      <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px; font-weight:bold;">🎁 预埋任务彩蛋 (可直接修改)</div>
+      <textarea id="hw-hook" ${currentHwTab === 'history' ? 'disabled' : ''} style="width:100%; border:1px solid #ddd; border-radius:6px; padding:12px; height:60px; font-family:var(--font-sans); font-size:13px; outline:none; resize:vertical; line-height:1.6; ${currentHwTab === 'history' ? 'background:#f9f9f9; color:#666;' : ''}">${hook}</textarea>
+    </div>
+  `;
+}
+
+async function confirmHomework() {
+  if (!selectedHomeworkId || !currentHwData) return;
+  const draftFeedback = document.getElementById('hw-draft-feedback').value;
+  const offlineMemory = document.getElementById('hw-offline-memory').value;
+  const hook = document.getElementById('hw-hook').value;
+  
+  if (!offlineMemory.trim()) {
+    return showToast('请补充一句线下记忆哦！', 'error');
+  }
+
+  try {
+    const res = await fetch(`${API_BASE}/api/tutor/homework/${selectedHomeworkId}/confirm`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        user_id: currentHwData.user_id,
+        final_tags: currentHwData.grading_result.tags || [],
+        draft_feedback: draftFeedback,
+        offline_memory: offlineMemory,
+        hook: hook
+      })
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast('✅ 批改成功，精美研报已生成！', 'success');
+      document.getElementById('hw-detail-area').innerHTML = '<div class="empty-state">批改完成</div>';
+      document.getElementById('hw-action-area').style.display = 'none';
+      document.getElementById('hw-offline-memory').value = '';
+      selectedHomeworkId = null;
+      pollHomeworks();
+    }
+  } catch(e) {
+    showToast('提交失败', 'error');
+  }
+}
+
+// ===== 一键入库 =====
+async function addExample() {
+  const scenario = document.getElementById('f-scenario').value.trim();
+  const studentInput = document.getElementById('f-student').value.trim();
+  const tutorResp = document.getElementById('f-tutor').value.trim();
+
+  if (!scenario || !studentInput || !tutorResp) {
+    return showToast('请补全残卷', 'error');
+  }
+
+  const btn = document.getElementById('add-example-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ 入库中...';
+
+  try {
+    const res = await fetch(`${API_BASE}/api/tutor/add_example`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ scenario, student_input: studentInput, tutor_response: tutorResp, tags: [] })
+    });
+    const data = await res.json();
+    if (data.success) {
+      document.getElementById('f-scenario').value = '';
+      document.getElementById('f-student').value = '';
+      document.getElementById('f-tutor').value = '';
+      showToast('✨ 妙语已珍藏', 'success');
+      loadExamples();
+    } else {
+      showToast('入库失败', 'error');
+    }
+  } catch(e) {
+    showToast('⚠️ 驿站不通', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '✨ 珍藏妙语 · 充盈智库';
+  }
+}
+
+async function loadExamples() {
+  try {
+    const res = await fetch(`${API_BASE}/api/tutor/examples`);
+    const data = await res.json();
+    if (data.success) renderExamples(data.examples);
+  } catch(e) {}
+}
+
+function renderExamples(examples) {
+  document.getElementById('example-count').textContent = examples.length;
+  const list = document.getElementById('example-list');
+  if (!examples.length) { list.innerHTML = '<div style="font-size:13px;color:var(--text-muted)">暂无珍藏</div>'; return; }
+  list.innerHTML = examples.slice(-5).reverse().map(ex => `
+    <div class="example-item">
+      <div class="ex-scene">📌 ${escHtml(ex.scenario)}</div>
+      <div class="ex-input">学子："${escHtml(ex.student_input)}"</div>
+      <div class="ex-resp">${escHtml(ex.tutor_response)}</div>
+    </div>
+  `).join('');
+}
+
+// ===== 工具函数 =====
+function formatTime(iso) {
+  if (!iso) return '';
+  try {
+    const d = new Date(iso);
+    return `${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;
+  } catch { return ''; }
+}
+
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type ? ' ' + type : '');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.className = 'toast', 3000);
+}
+</script>
+</body>
+</html>

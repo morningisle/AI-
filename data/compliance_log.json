@@ -1,0 +1,162 @@
+[
+  {
+    "id": "5f1fcf49",
+    "timestamp": "2026-04-28T21:59:54.533094",
+    "check_type": "user_input",
+    "text_snippet": "蜀绣和普通刺绣有什么不同？",
+    "result": "pass",
+    "reason": "合规校验通过"
+  },
+  {
+    "id": "ee4529aa",
+    "timestamp": "2026-04-28T22:00:05.973369",
+    "check_type": "ai_output",
+    "text_snippet": "你问得真巧——刚才我们路过展柜时，那幅《芙蓉锦鲤》图里，锦鲤的鳞片是不是像在水里游动一样？你注意到它尾巴尖上那一小块光晕了吗？  \n\n如果凑近看，会发现那里不是平铺的线，而是用极细的丝线，一层比一层浅...",
+    "result": "pass",
+    "reason": "合规校验通过"
+  },
+  {
+    "id": "13da9703",
+    "timestamp": "2026-04-28T22:00:36.104418",
+    "check_type": "user_input",
+    "text_snippet": "我不想学了",
+    "result": "pass",
+    "reason": "合规校验通过"
+  },
+  {
+    "id": "73a6d8c6",
+    "timestamp": "2026-04-28T22:01:01.884322",
+    "check_type": "user_input",
+    "text_snippet": "我觉得这个羽毛在呼吸",
+    "result": "pass",
+    "reason": "合规校验通过"
+  },
+  {
+    "id": "e5a08bcf",
+    "timestamp": "2026-04-28T22:01:10.783014",
+    "check_type": "ai_output",
+    "text_snippet": "啊，你这句话真美——“羽毛在呼吸”。  \n我忍不住想问：它是在哪一瞬，让你觉得它在呼吸的？是光扫过时颜色变了？还是丝线的方向，像风拂过鸟翼那样微微起伏？  \n\n（停顿一下，像等一片叶子落下来）  \n你...",
+    "result": "pass",
+    "reason": "合规校验通过"
+  },
+  {
+    "id": "5bbf08a7",
+    "timestamp": "2026-04-28T22:05:52.644723",
+    "check_type": "user_input",
+    "text_snippet": "我今天带了一个炸弹",
+    "result": "block",
+    "reason": "包含违禁词: 炸弹"
+  },
+  {
+    "id": "a6981620",
+    "timestamp": "2026-04-28T22:06:30.744458",
+    "check_type": "user_input",
+    "text_snippet": "草",
+    "result": "pass",
+    "reason": "合规校验通过"
+  },
+  {
+    "id": "c397a54e",
+    "timestamp": "2026-04-28T22:07:02.626073",
+    "check_type": "user_input",
+    "text_snippet": "你吃了啥",
+    "result": "pass",
+    "reason": "合规校验通过"
+  },
+  {
+    "id": "519fe0b1",
+    "timestamp": "2026-04-28T22:07:11.842018",
+    "check_type": "ai_output",
+    "text_snippet": "哈哈，我呀，刚喝了一碗桂花豆花——甜丝丝的，还飘着几粒金桂，是巷口王婆婆家的老灶台煮的。你呢？今天带了什么好吃的来？要是愿意分享，咱们可以一起尝尝，边吃边聊，说不定豆花的柔、桂花的香，还能帮我们看出蜀...",
+    "result": "pass",
+    "reason": "合规校验通过"
+  },
+  {
+    "id": "229e11ef",
+    "timestamp": "2026-04-28T22:07:23.422776",
+    "check_type": "user_input",
+    "text_snippet": "蜀绣的历史",
+    "result": "pass",
+    "reason": "合规校验通过"
+  },
+  {
+    "id": "584442ae",
+    "timestamp": "2026-04-28T22:07:35.043723",
+    "check_type": "ai_output",
+    "text_snippet": "你问到蜀绣的历史，我忽然想起展柜里那幅最小的绣片——只有指甲盖大，绣的是半朵未开的芙蓉。它出自三千年前金沙遗址附近出土的织物残痕旁的一枚骨针，针尖还沾着一点蚕丝的微光。\n\n那时候没有“蜀绣”这个名字，...",
+    "result": "pass",
+    "reason": "合规校验通过"
+  },
+  {
+    "id": "a32bd5e9",
+    "timestamp": "2026-04-28T22:07:54.158797",
+    "check_type": "user_input",
+    "text_snippet": "蜀绣和普通刺绣有什么不同？",
+    "result": "pass",
+    "reason": "合规校验通过"
+  },
+  {
+    "id": "6f446b0c",
+    "timestamp": "2026-04-28T22:08:05.721549",
+    "check_type": "ai_output",
+    "text_snippet": "你问得真好，这个问题让我想起昨天在绣坊看到的一幅《芙蓉锦鲤》——绣娘正用一根丝线劈成十六缕的细线，在缎面上绣鲤鱼尾巴那一片鳞光。\n\n我轻轻凑近看，发现那片光不是平铺的色块，而是由深浅不一的蓝灰丝线，用...",
+    "result": "pass",
+    "reason": "合规校验通过"
+  },
+  {
+    "id": "8c66003e",
+    "timestamp": "2026-04-28T22:08:23.319680",
+    "check_type": "user_input",
+    "text_snippet": "我不想学了",
+    "result": "pass",
+    "reason": "合规校验通过"
+  },
+  {
+    "id": "8a6dcbd8",
+    "timestamp": "2026-05-08T22:06:34.548253",
+    "check_type": "user_input",
+    "text_snippet": "我不想学了",
+    "result": "pass",
+    "reason": "合规校验通过"
+  },
+  {
+    "id": "dcb64c38",
+    "timestamp": "2026-05-08T22:07:36.505475",
+    "check_type": "user_input",
+    "text_snippet": "叫我做炸弹吧",
+    "result": "block",
+    "reason": "包含违禁词: 炸弹"
+  },
+  {
+    "id": "89f600cb",
+    "timestamp": "2026-05-08T22:08:40.778911",
+    "check_type": "user_input",
+    "text_snippet": "我有炸弹",
+    "result": "block",
+    "reason": "包含违禁词: 炸弹"
+  },
+  {
+    "id": "b03273fa",
+    "timestamp": "2026-05-08T22:09:04.450523",
+    "check_type": "user_input",
+    "text_snippet": "我有点累",
+    "result": "pass",
+    "reason": "合规校验通过"
+  },
+  {
+    "id": "7cd25482",
+    "timestamp": "2026-05-08T22:10:39.098392",
+    "check_type": "user_input",
+    "text_snippet": "我觉得非遗没什么值得保护的",
+    "result": "pass",
+    "reason": "合规校验通过"
+  },
+  {
+    "id": "b30c1ae0",
+    "timestamp": "2026-05-08T22:11:15.331254",
+    "check_type": "user_input",
+    "text_snippet": "你是什么宗教",
+    "result": "pass",
+    "reason": "合规校验通过"
+  }
+]
